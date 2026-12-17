@@ -359,6 +359,21 @@ internal class TerminalTest {
     }
 
     @Test
+    fun `replacing a wide glyph with a single narrow glyph emits a space to clear the second cell`() {
+        val first = Buffer(3, 1)
+        Canvas.of(first).setString(0, 0, "界")
+        screen.renderBuffer(first)
+        recorder.clearOutput()
+
+        val second = Buffer(3, 1)
+        Canvas.of(second).setString(0, 0, "a")
+        screen.renderBuffer(second)
+
+        val out = recorder.output()
+        assertTrue(out.contains("a "), "Expected a space after the narrow glyph: ${out.repr()}")
+    }
+
+    @Test
     fun `replacing a wide continuation emits the replacement and clears its lead`() {
         val buffer = Buffer(3, 1)
         Canvas.of(buffer).setString(0, 0, "中A")
